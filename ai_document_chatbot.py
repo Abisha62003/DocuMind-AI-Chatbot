@@ -56,8 +56,8 @@ st.caption(
 st.divider()
 
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "llama3.2:3b"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODEL_NAME = "llama-3.1-8b-instant"
 
 # ==========================================
 # EMBEDDING MODEL
@@ -667,27 +667,31 @@ ANSWER:
 """
 
     response = requests.post(
-        OLLAMA_URL,
+        GROQ_URL,
+        headers={
+            "Authorization": f"Bearer {st.secrets['GROQ_API_KEY']}",
+            "Content-Type": "application/json"
+        },
         json={
             "model": MODEL_NAME,
-            "system": system_prompt,
-            "prompt": user_prompt,
-            "stream": False,
-            "options": {
-                "temperature": 0,
-                "num_ctx": 8192
-            }
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system_prompt
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt
+                }
+            ],
+            "temperature": 0
         },
-        timeout=240
+        timeout=120
     )
 
     response.raise_for_status()
 
-    return response.json().get(
-        "response", ""
-    ).strip()
-
-
+    return response.json()["choices"][0]["message"]["content"].strip()
 # ==========================================
 # FILE UPLOAD
 # ==========================================
@@ -720,7 +724,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Powered by Ollama AI")
+    st.caption("Powered by Groq AI")
 
 
 
