@@ -57,7 +57,7 @@ st.divider()
 
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL_NAME = "llama-3.1-8b-instant"
+MODEL_NAME = "openai/gpt-oss-20b"
 
 # ==========================================
 # EMBEDDING MODEL
@@ -849,13 +849,16 @@ if uploaded_files:
                             st.divider()
 
                 except requests.exceptions.RequestException as e:
-
                     st.error(
-                        "Cannot connect to Ollama. "
-                        "Make sure Ollama is running."
+                        "Cannot connect to Groq AI. "
+                        "Please check the API configuration."
                     )
 
-                    st.caption(str(e))
+                    st.caption(
+                        e.response.text
+                        if e.response is not None
+                        else str(e)
+                    )
 
             else:
                 st.warning(
